@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 記憶小達人 - 兒童學習遊戲</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    min-height: 100%;
+  }
+  .container {
+    max-width: 800px;
+    width: 100%;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(6px);
+    border-radius: 48px;
+    padding: 20px 20px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    text-align: center;
+  }
+  h1 {
+    font-size: 1.8em;
+    color: #5a3e8a;
+    margin-bottom: 2px;
+    letter-spacing: 2px;
+  }
+  h1 span { display: inline-block; animation: bounce 2s infinite; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .subtitle {
+    color: #a085c0;
+    font-size: 0.9em;
+    margin-bottom: 12px;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: white;
+    border-radius: 40px;
+    padding: 6px 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    font-size: 1em;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-box strong { color: #5a3e8a; font-size: 1.2em; min-width: 20px; }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform: scale(0.94); }
+  .btn-primary { background: #ffb347; color: #3d2c5e; }
+  .btn-primary:hover { background: #ffa726; }
+  .btn-success { background: #81c784; color: #1e3a1e; }
+  .btn-success:hover { background: #66bb6a; }
+  .btn-purple { background: #ce93d8; color: #3d2c5e; }
+  .btn-purple:hover { background: #ba68c8; }
+  .btn-pink { background: #f48fb1; color: #3d2c5e; }
+  .btn-pink:hover { background: #f06292; }
+  .btn.active-theme { outline: 4px solid #5a3e8a; outline-offset: 2px; }
+  .grid-wrapper { display: flex; justify-content: center; }
+  .grid {
+    display: grid;
+    gap: 8px;
+    justify-content: center;
+    margin: 0 auto;
+  }
+  .card {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 2em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+    background: linear-gradient(145deg, #b39ddb, #9575cd);
+    color: white;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:hover:not(.matched):not(.flipped) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(90,62,138,0.25);
+  }
+  .card.flipped {
+    background: white;
+    color: #333;
+    transform: rotateY(360deg);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    cursor: default;
+  }
+  .card.matched {
+    background: #c8e6c9;
+    color: #2e7d32;
+    transform: scale(0.96);
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(46,125,50,0.15);
+    animation: matchPop 0.5s ease;
+  }
+  @keyframes matchPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(0.96); }
+  }
+  .theme-selector {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .theme-btn {
+    border: none;
+    border-radius: 30px;
+    padding: 5px 14px;
+    font-size: 1em;
+    cursor: pointer;
+    background: #eee;
+    transition: 0.15s;
+  }
+  .theme-btn:hover { background: #ddd; }
+  .theme-btn.active-theme { background: #ce93d8; color: white; }
+  .footer-text {
+    margin-top: 12px;
+    font-size: 0.8em;
+    color: #b39ddb;
+    text-align: center;
+  }
+  .celebration {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: rgba(0,0,0,0.20);
+    backdrop-filter: blur(3px);
+  }
+  .celebration.show { display: flex; }
+  .celebration-box {
+    background: white;
+    border-radius: 48px;
+    padding: 30px 36px;
+    text-align: center;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.20);
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .celebration-box h2 { font-size: 2em; color: #5a3e8a; }
+  .celebration-box p { font-size: 1em; color: #555; margin: 10px 0 18px; }
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    overflow: hidden;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  @media (max-width: 540px) {
+    .container { padding: 14px 12px 18px; border-radius: 32px; }
+    h1 { font-size: 1.4em; }
+    .card { width: 58px; height: 58px; font-size: 1.6em; border-radius: 14px; }
+    .grid { gap: 6px; }
+    .btn { padding: 6px 14px; font-size: 0.8em; }
+    .stat-box { font-size: 0.85em; padding: 5px 12px; }
+  }
+  @media (max-width: 400px) {
+    .card { width: 48px; height: 48px; font-size: 1.3em; }
+    .grid { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1><span>🧠</span> 記憶小達人</h1>
+  <p class="subtitle">翻開卡片，找到一樣的配對！</p>
+  <div class="top-bar">
+    <div class="stat-box">🎯 步數 <strong id="moves">0</strong></div>
+    <div class="stat-box">✅ 配對 <strong id="pairs">0</strong> / <strong id="totalPairs">0</strong></div>
+  </div>
+  <div class="theme-selector">
+    <button class="theme-btn active-theme" data-theme="animals">🐶 動物</button>
+    <button class="theme-btn" data-theme="fruits">🍎 水果</button>
+    <button class="theme-btn" data-theme="numbers">🔢 數字</button>
+    <button class="theme-btn" data-theme="shapes">🔺 形狀</button>
+  </div>
+  <div class="controls">
+    <button class="btn btn-purple" id="btnEasy">🟢 簡單 4×3</button>
+    <button class="btn btn-primary active-theme" id="btnMedium">🟡 中等 4×4</button>
+    <button class="btn btn-pink" id="btnHard">🔴 挑戰 6×4</button>
+    <button class="btn btn-success" id="btnRestart">🔄 重新開始</button>
+  </div>
+  <div class="grid-wrapper">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="footer-text">幼保三丙 81410313</div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-box">
+    <h2>🎉 你贏了！</h2>
+    <p id="celebrationMsg">太棒了！你是記憶小達人！</p>
+    <button class="btn btn-primary" id="btnCelebRestart">🔄 再玩一次</button>
+  </div>
+</div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+const THEMES = {
+  animals: ['🐶','🐱','🐼','🐨','🦊','🐸','🐵','🐰','🦁','🐯','🐮','🐷','🐔','🐧','🐙','🦋','🐞','🐝','🦄','🐴','🐲','🐳','🐬','🦈'],
+  fruits:  ['🍎','🍊','🍋','🍌','🍉','🍇','🍓','🍑','🍒','🥝','🍍','🥭','🍈','🫐','🍐','🍏','🍅','🥑','🌽','🥕'],
+  numbers: ['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','🅰️','🅱️','🅾️','🆎','🆑','🆒'],
+  shapes:  ['🔺','🔴','🟠','🟡','🟢','🔵','🟣','🟤','⚪','⚫','🔶','🔷','🟥','🟧','🟨','🟩','🟦','🟪','🟫','⬛','⬜','🔻','🔸','🔹']
+};
+
+let currentTheme = 'animals';
+let difficulty = 'medium';
+let cards = [];
+let flippedIndices = [];
+let matchedPairs = 0;
+let moves = 0;
+let isLocked = false;
+let timerId = null;
+
+const gridEl = document.getElementById('grid');
+const movesEl = document.getElementById('moves');
+const pairsEl = document.getElementById('pairs');
+const totalPairsEl = document.getElementById('totalPairs');
+const celebrationEl = document.getElementById('celebration');
+const celebrationMsg = document.getElementById('celebrationMsg');
+const confettiContainer = document.getElementById('confettiContainer');
+
+const DIFFICULTY = {
+  easy:   { cols: 4, pairs: 6 },
+  medium: { cols: 4, pairs: 8 },
+  hard:   { cols: 6, pairs: 12 }
+};
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initGame() {
+  clearTimeout(timerId);
+  flippedIndices = [];
+  matchedPairs = 0;
+  moves = 0;
+  isLocked = false;
+  celebrationEl.classList.remove('show');
+  confettiContainer.innerHTML = '';
+  updateStats();
+
+  const config = DIFFICULTY[difficulty];
+  const emojis = THEMES[currentTheme];
+  const needed = config.pairs;
+  const pool = shuffle([...emojis]).slice(0, needed);
+  cards = shuffle([...pool, ...pool]);
+
+  gridEl.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+  gridEl.innerHTML = cards.map((_, i) =>
+    `<div class="card" data-index="${i}"></div>`
+  ).join('');
+  totalPairsEl.textContent = needed;
+  attachEvents();
+}
+
+function attachEvents() {
+  document.querySelectorAll('.card').forEach(el => {
+    el.addEventListener('click', () => handleCardClick(el));
+  });
+}
+
+function handleCardClick(el) {
+  if (isLocked) return;
+  const idx = Number(el.dataset.index);
+  if (flippedIndices.includes(idx)) return;
+  if (cards[idx] === null) return;
+
+  flipCard(el, idx);
+  flippedIndices.push(idx);
+
+  if (flippedIndices.length === 2) {
+    moves++;
+    updateStats();
+    checkMatch();
+  }
+}
+
+function flipCard(el, idx) {
+  el.textContent = cards[idx];
+  el.classList.add('flipped');
+}
+
+function unflipCard(el, idx) {
+  el.textContent = '';
+  el.classList.remove('flipped');
+}
+
+function checkMatch() {
+  isLocked = true;
+  const [i1, i2] = flippedIndices;
+
+  if (cards[i1] === cards[i2]) {
+    matchedPairs++;
+    updateStats();
+    document.querySelectorAll('.card').forEach(el => {
+      const idx = Number(el.dataset.index);
+      if (idx === i1 || idx === i2) {
+        el.classList.remove('flipped');
+        el.classList.add('matched');
+        cards[idx] = null;
+      }
+    });
+    flippedIndices = [];
+    isLocked = false;
+
+    if (matchedPairs === DIFFICULTY[difficulty].pairs) {
+      timerId = setTimeout(showCelebration, 500);
+    }
+  } else {
+    timerId = setTimeout(() => {
+      document.querySelectorAll('.card').forEach(el => {
+        const idx = Number(el.dataset.index);
+        if (idx === i1 || idx === i2) {
+          unflipCard(el, idx);
+        }
+      });
+      flippedIndices = [];
+      isLocked = false;
+    }, 700);
+  }
+}
+
+function updateStats() {
+  movesEl.textContent = moves;
+  pairsEl.textContent = matchedPairs;
+}
+
+function showCelebration() {
+  celebrationMsg.textContent =
+    difficulty === 'easy' ? '哇！你好厲害！🎈' :
+    difficulty === 'medium' ? '太棒了！你是記憶小達人！🌟' :
+    '超級厲害！挑戰成功！🏆';
+  celebrationEl.classList.add('show');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  confettiContainer.innerHTML = '';
+  const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b9d','#c084fc','#fb923c'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.animationDuration = (2 + Math.random() * 2) + 's';
+    el.style.animationDelay = Math.random() * 1.5 + 's';
+    confettiContainer.appendChild(el);
+  }
+  setTimeout(() => confettiContainer.innerHTML = '', 5000);
+}
+
+function setDifficulty(diff) {
+  difficulty = diff;
+  document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active-theme'));
+  document.getElementById('btn' + diff.charAt(0).toUpperCase() + diff.slice(1)).classList.add('active-theme');
+  initGame();
+}
+
+function setTheme(theme) {
+  currentTheme = theme;
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active-theme'));
+  document.querySelector(`.theme-btn[data-theme="${theme}"]`).classList.add('active-theme');
+  initGame();
+}
+
+document.getElementById('btnEasy').addEventListener('click', () => setDifficulty('easy'));
+document.getElementById('btnMedium').addEventListener('click', () => setDifficulty('medium'));
+document.getElementById('btnHard').addEventListener('click', () => setDifficulty('hard'));
+document.getElementById('btnRestart').addEventListener('click', initGame);
+document.getElementById('btnCelebRestart').addEventListener('click', () => { celebrationEl.classList.remove('show'); confettiContainer.innerHTML = ''; initGame(); });
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+
+initGame();
+</script>
+</body>
+</html>

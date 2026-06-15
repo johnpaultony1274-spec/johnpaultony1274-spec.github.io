@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔢 數學小天才 - 兒童學習遊戲</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    background: linear-gradient(145deg, #e3f2fd 0%, #f3e5f5 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .container {
+    max-width: 600px;
+    width: 100%;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(6px);
+    border-radius: 48px;
+    padding: 24px 20px 32px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    text-align: center;
+  }
+  h1 {
+    font-size: 2em;
+    color: #1565c0;
+    margin-bottom: 4px;
+  }
+  h1 span { display: inline-block; animation: bounce 2s infinite; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .subtitle {
+    color: #64b5f6;
+    font-size: 1em;
+    margin-bottom: 16px;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: white;
+    border-radius: 40px;
+    padding: 8px 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    font-size: 1em;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-box strong { color: #1565c0; font-size: 1.2em; min-width: 20px; }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .btn {
+    border: none;
+    border-radius: 40px;
+    padding: 10px 22px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform: scale(0.94); }
+  .btn-blue { background: #64b5f6; color: #0d2b45; }
+  .btn-blue:hover { background: #42a5f5; }
+  .btn-green { background: #81c784; color: #1e3a1e; }
+  .btn-green:hover { background: #66bb6a; }
+  .btn-orange { background: #ffb74d; color: #3d2c5e; }
+  .btn-orange:hover { background: #ffa726; }
+  .btn-purple { background: #ce93d8; color: #3d2c5e; }
+  .btn-purple:hover { background: #ba68c8; }
+  .btn-pink { background: #f48fb1; color: #3d2c5e; }
+  .btn-pink:hover { background: #f06292; }
+  .btn.active-theme { outline: 4px solid #1565c0; outline-offset: 2px; }
+
+  /* question area */
+  .question-area {
+    background: white;
+    border-radius: 32px;
+    padding: 24px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .question-text {
+    font-size: 2.8em;
+    font-weight: 700;
+    color: #333;
+    letter-spacing: 4px;
+  }
+  .question-text .op { color: #1565c0; }
+  .question-text .eq { color: #e53935; }
+  .question-text .qmark { color: #ff8f00; animation: pulse 1.2s infinite; }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .emoji-counters {
+    font-size: 2em;
+    margin-top: 10px;
+    line-height: 1.4;
+    min-height: 60px;
+    word-break: break-all;
+  }
+
+  /* answer choices */
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .answer-btn {
+    border: 3px solid #e0e0e0;
+    border-radius: 24px;
+    padding: 16px;
+    font-size: 1.8em;
+    font-weight: 700;
+    background: white;
+    cursor: pointer;
+    transition: 0.15s;
+    color: #333;
+  }
+  .answer-btn:hover { border-color: #64b5f6; background: #e3f2fd; }
+  .answer-btn:active { transform: scale(0.95); }
+  .answer-btn.correct {
+    border-color: #43a047;
+    background: #c8e6c9;
+    color: #2e7d32;
+    animation: pop 0.3s ease;
+  }
+  .answer-btn.wrong {
+    border-color: #e53935;
+    background: #ffcdd2;
+    color: #c62828;
+    animation: shake 0.4s ease;
+  }
+  .answer-btn.disabled { pointer-events: none; opacity: 0.6; }
+  .answer-btn.reveal {
+    border-color: #43a047;
+    background: #c8e6c9;
+    color: #2e7d32;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .feedback {
+    height: 40px;
+    font-size: 1.3em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .feedback.correct-text { color: #2e7d32; }
+  .feedback.wrong-text { color: #c62828; }
+
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #64b5f6, #42a5f5);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* start screen */
+  .start-screen, .result-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0;
+  }
+  .start-screen.show, .result-screen.show { display: flex; }
+  .game-area { display: none; }
+  .game-area.show { display: block; }
+
+  .result-screen h2 { font-size: 2.2em; color: #1565c0; }
+  .result-screen .big-score { font-size: 3em; font-weight: 700; color: #1565c0; }
+  .result-screen p { font-size: 1.1em; color: #555; }
+
+  .diff-picker {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
+  /* celebration overlay */
+  .celebration {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: rgba(0,0,0,0.15);
+    backdrop-filter: blur(3px);
+  }
+  .celebration.show { display: flex; }
+  .celebration-box {
+    background: white;
+    border-radius: 48px;
+    padding: 36px 44px;
+    text-align: center;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.20);
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .celebration-box h2 { font-size: 2.2em; color: #1565c0; }
+  .celebration-box p { font-size: 1.1em; color: #555; margin: 12px 0 20px; }
+
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    overflow: hidden;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 540px) {
+    .container { padding: 16px 12px 24px; border-radius: 32px; }
+    h1 { font-size: 1.5em; }
+    .question-text { font-size: 2.2em; }
+    .answer-btn { font-size: 1.4em; padding: 12px; }
+    .btn { padding: 8px 16px; font-size: 0.9em; }
+    .stat-box { font-size: 0.85em; padding: 6px 12px; }
+    .emoji-counters { font-size: 1.5em; }
+  }
+  @media (max-width: 400px) {
+    .question-text { font-size: 1.8em; }
+    .answer-btn { font-size: 1.2em; padding: 10px; }
+    .answers { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1><span>🔢</span> 數學小天才</h1>
+  <p class="subtitle">回答問題，成為數學高手！</p>
+
+  <div class="top-bar">
+    <div class="stat-box">⭐ 分數 <strong id="score">0</strong></div>
+    <div class="stat-box">🔥 連勝 <strong id="streak">0</strong></div>
+    <div class="stat-box">📝 進度 <strong id="progressText">0</strong>/10</div>
+  </div>
+
+  <!-- start screen -->
+  <div class="start-screen show" id="startScreen">
+    <p style="font-size:1.2em;color:#555;margin-bottom:4px;">選擇難度開始挑戰！</p>
+    <div class="diff-picker">
+      <button class="btn btn-green" id="startEasy">🌱 簡單</button>
+      <button class="btn btn-orange" id="startMedium">🌿 中等</button>
+      <button class="btn btn-pink" id="startHard">🌳 困難</button>
+    </div>
+  </div>
+
+  <!-- game area -->
+  <div class="game-area" id="gameArea">
+    <div class="question-area">
+      <div class="question-text" id="questionText">3 + 5 <span class="eq">=</span> <span class="qmark">?</span></div>
+      <div class="emoji-counters" id="emojiCounters"></div>
+    </div>
+
+    <div class="answers" id="answers">
+      <button class="answer-btn" data-answer="0">0</button>
+      <button class="answer-btn" data-answer="1">1</button>
+      <button class="answer-btn" data-answer="2">2</button>
+      <button class="answer-btn" data-answer="3">3</button>
+    </div>
+
+    <div class="feedback" id="feedback">&nbsp;</div>
+
+    <div class="controls">
+      <button class="btn btn-blue" id="btnQuit">🏠 回到選單</button>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- result screen -->
+  <div class="result-screen" id="resultScreen">
+    <h2 id="resultTitle">🎉 挑戰完成！</h2>
+    <div class="big-score" id="resultScore">10/10</div>
+    <p id="resultMsg">太棒了！全部答對！</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+      <button class="btn btn-green" id="resultAgain">🔄 再玩一次</button>
+      <button class="btn btn-blue" id="resultMenu">🏠 回到選單</button>
+    </div>
+  <div style="margin-top:16px;font-size:0.85em;color:#90caf9;text-align:center;">幼保三丙 81410313</div>
+</div>
+
+<!-- overlay -->
+<div class="celebration" id="celebration">
+  <div class="celebration-box">
+    <h2>🎉 全對！</h2>
+    <p>你真是太厲害了！</p>
+    <button class="btn btn-blue" id="celebOk">👍 太好了</button>
+  </div>
+</div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+const STATE = {
+  difficulty: 'easy',
+  questions: [],
+  currentIndex: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  answered: false,
+  totalPerRound: 10
+};
+
+const DIFFICULTY = {
+  easy:   { maxNum: 5, ops: ['+'], label: '🌱 簡單' },
+  medium: { maxNum: 10, ops: ['+', '-'], label: '🌿 中等' },
+  hard:   { maxNum: 20, ops: ['+', '-'], label: '🌳 困難' }
+};
+
+const EMOJI_SETS = {
+  easy: ['🍎','🐶','⭐','🌈','🌸','🐱','🍭','🎈','🐰','🦋','🍀','🐼']
+};
+
+// DOM refs
+const el = id => document.getElementById(id);
+const startScreen = el('startScreen');
+const gameArea = el('gameArea');
+const resultScreen = el('resultScreen');
+const questionText = el('questionText');
+const emojiCounters = el('emojiCounters');
+const answersEl = el('answers');
+const feedback = el('feedback');
+const scoreEl = el('score');
+const streakEl = el('streak');
+const progressText = el('progressText');
+const progressFill = el('progressFill');
+const celebration = el('celebration');
+const confettiContainer = el('confettiContainer');
+
+// ---- helpers ----
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// ---- generate question ----
+function generateQuestion(diff) {
+  const cfg = DIFFICULTY[diff];
+  const op = cfg.ops[rand(0, cfg.ops.length - 1)];
+  let a, b, answer;
+
+  if (op === '+') {
+    a = rand(1, cfg.maxNum);
+    b = rand(1, cfg.maxNum);
+    answer = a + b;
+  } else {
+    a = rand(2, cfg.maxNum);
+    b = rand(1, a - 1);
+    answer = a - b;
+  }
+
+  return { a, b, op, answer };
+}
+
+function generateOptions(correct) {
+  const opts = new Set([correct]);
+  const range = Math.max(3, Math.ceil(correct * 0.4));
+  let attempts = 0;
+  while (opts.size < 4 && attempts < 50) {
+    const offset = rand(-range, range);
+    const val = correct + offset;
+    if (val >= 0 && val <= 100) opts.add(val);
+    attempts++;
+  }
+  // fill remaining if needed
+  while (opts.size < 4) opts.add(correct + opts.size);
+  return shuffle([...opts]);
+}
+
+// ---- start game ----
+function startGame(diff) {
+  STATE.difficulty = diff;
+  STATE.score = 0;
+  STATE.streak = 0;
+  STATE.bestStreak = 0;
+  STATE.currentIndex = 0;
+  STATE.answered = false;
+
+  STATE.questions = [];
+  for (let i = 0; i < STATE.totalPerRound; i++) {
+    STATE.questions.push(generateQuestion(diff));
+  }
+
+  startScreen.classList.remove('show');
+  gameArea.classList.add('show');
+  resultScreen.classList.remove('show');
+  celebration.classList.remove('show');
+  confettiContainer.innerHTML = '';
+
+  showQuestion();
+}
+
+// ---- show question ----
+function showQuestion() {
+  STATE.answered = false;
+  const q = STATE.questions[STATE.currentIndex];
+  const opSymbol = q.op === '+' ? '+' : '−';
+
+  questionText.innerHTML = `${q.a} <span class="op">${opSymbol}</span> ${q.b} <span class="eq">=</span> <span class="qmark">?</span>`;
+
+  // emoji counters for easy mode
+  if (STATE.difficulty === 'easy') {
+    const emojis = EMOJI_SETS.easy;
+    const e = emojis[rand(0, emojis.length - 1)];
+    const line1 = e.repeat(Math.min(q.a, 12));
+    const line2 = e.repeat(Math.min(q.b, 12));
+    emojiCounters.textContent = q.op === '+'
+      ? `${line1}  ＋  ${line2}`
+      : `${line1}  －  ${line2}`;
+    emojiCounters.style.display = 'block';
+  } else {
+    emojiCounters.style.display = 'none';
+  }
+
+  // generate answer options
+  const opts = generateOptions(q.answer);
+  const btns = answersEl.querySelectorAll('.answer-btn');
+  btns.forEach((btn, i) => {
+    btn.textContent = opts[i];
+    btn.dataset.answer = opts[i];
+    btn.className = 'answer-btn';
+  });
+
+  feedback.innerHTML = '&nbsp;';
+  feedback.className = 'feedback';
+
+  updateStats();
+}
+
+// ---- handle answer ----
+function handleAnswer(btn) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+  const q = STATE.questions[STATE.currentIndex];
+  const selected = Number(btn.dataset.answer);
+  const isCorrect = selected === q.answer;
+
+  // disable all
+  answersEl.querySelectorAll('.answer-btn').forEach(b => b.classList.add('disabled'));
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.textContent = '✅ 答對了！好棒！';
+    feedback.className = 'feedback correct-text';
+    STATE.score++;
+    STATE.streak++;
+    STATE.bestStreak = Math.max(STATE.bestStreak, STATE.streak);
+  } else {
+    btn.classList.add('wrong');
+    feedback.textContent = `❌ 答案是 ${q.answer}`;
+    feedback.className = 'feedback wrong-text';
+    STATE.streak = 0;
+    // reveal correct answer
+    answersEl.querySelectorAll('.answer-btn').forEach(b => {
+      if (Number(b.dataset.answer) === q.answer) b.classList.add('reveal');
+    });
+  }
+
+  updateStats();
+
+  // next question or results
+  setTimeout(() => {
+    STATE.currentIndex++;
+    if (STATE.currentIndex >= STATE.totalPerRound) {
+      showResults();
+    } else {
+      showQuestion();
+    }
+  }, 1200);
+}
+
+// ---- results ----
+function showResults() {
+  gameArea.classList.remove('show');
+  resultScreen.classList.add('show');
+
+  const pct = Math.round((STATE.score / STATE.totalPerRound) * 100);
+  el('resultScore').textContent = `${STATE.score} / ${STATE.totalPerRound}`;
+
+  let title, msg;
+  if (pct === 100) {
+    title = '🏆 完美滿分！';
+    msg = '太強了！你真是數學天才！';
+    celebration.classList.add('show');
+    launchConfetti();
+  } else if (pct >= 80) {
+    title = '🌟 超級厲害！';
+    msg = `答對 ${STATE.score} 題，繼續保持！`;
+  } else if (pct >= 60) {
+    title = '👍 不錯喔！';
+    msg = `答對 ${STATE.score} 題，再試一次會更好！`;
+  } else {
+    title = '💪 繼續加油！';
+    msg = `答對 ${STATE.score} 題，多練習就會進步！`;
+  }
+  el('resultTitle').textContent = title;
+  el('resultMsg').textContent = msg;
+
+  if (STATE.bestStreak >= 3) {
+    msg += ` 最長連勝：${STATE.bestStreak} 🔥`;
+  }
+}
+
+// ---- stats ----
+function updateStats() {
+  scoreEl.textContent = STATE.score;
+  streakEl.textContent = STATE.streak;
+  progressText.textContent = `${STATE.currentIndex + 1}/${STATE.totalPerRound}`;
+  const pct = ((STATE.currentIndex) / STATE.totalPerRound) * 100;
+  progressFill.style.width = (STATE.currentIndex >= STATE.totalPerRound ? 100 : pct) + '%';
+}
+
+// ---- confetti ----
+function launchConfetti() {
+  confettiContainer.innerHTML = '';
+  const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b9d','#c084fc','#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const el2 = document.createElement('div');
+    el2.className = 'confetti';
+    el2.style.left = Math.random() * 100 + '%';
+    el2.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el2.style.width = (6 + Math.random() * 8) + 'px';
+    el2.style.height = (6 + Math.random() * 8) + 'px';
+    el2.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el2.style.animationDuration = (2 + Math.random() * 2) + 's';
+    el2.style.animationDelay = Math.random() * 1.5 + 's';
+    confettiContainer.appendChild(el2);
+  }
+  setTimeout(() => confettiContainer.innerHTML = '', 5000);
+}
+
+// ---- event listeners ----
+answersEl.addEventListener('click', e => {
+  const btn = e.target.closest('.answer-btn');
+  if (!btn) return;
+  handleAnswer(btn);
+});
+
+el('startEasy').addEventListener('click', () => startGame('easy'));
+el('startMedium').addEventListener('click', () => startGame('medium'));
+el('startHard').addEventListener('click', () => startGame('hard'));
+
+el('btnQuit').addEventListener('click', () => {
+  gameArea.classList.remove('show');
+  startScreen.classList.add('show');
+});
+
+el('resultAgain').addEventListener('click', () => startGame(STATE.difficulty));
+el('resultMenu').addEventListener('click', () => {
+  resultScreen.classList.remove('show');
+  startScreen.classList.add('show');
+});
+
+el('celebOk').addEventListener('click', () => {
+  celebration.classList.remove('show');
+  confettiContainer.innerHTML = '';
+});
+</script>
+</body>
+</html>
